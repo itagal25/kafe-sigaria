@@ -75,7 +75,7 @@ summary{cursor:pointer;color:var(--crema)}
    <input id="link" type="text" placeholder="https://waze.com/ul/…">
    <button class="btn ghost" id="goLink" type="button">תכניס אותי לפי הקישור</button>
   </details>
-  <p class="hint">רק מי ששלח לך את הקישור רואה את המיקום. מישהו אחר שיקבל את הקישור יכול רק להוסיף את עצמו. אפשר לצאת מהמפה מתי שתרצה, מאותו קישור.</p>
+  <p class="hint" id="privacy">רק מי ששלח לך את הקישור רואה את המיקום. מישהו אחר שיקבל את הקישור יכול רק להוסיף את עצמו. אפשר לצאת מהמפה מתי שתרצה, מאותו קישור.</p>
  </div>
 
  <div class="card center" id="done" hidden>
@@ -144,7 +144,7 @@ $('leave').addEventListener('click',async()=>{const b=$('leave');if(!b.dataset.s
  if(!/^[0-9a-f-]{36}$/i.test(gid)){show('broken');return}
  try{G=await rpc('group_info',{p_group:gid})}catch(e){$('brokenWhy').textContent='אין חיבור כרגע. נסה לרענן עוד רגע.';show('broken');return}
  if(!G){$('brokenWhy').textContent='הקבוצה הזו כבר לא קיימת.';show('broken');return}
- $('sub').textContent='קבוצת "'+G.name+'"';if(G.shared===false)$('impBox').hidden=true;$('codeBox').hidden=!G.has_code;
+ $('sub').textContent='קבוצת "'+G.name+'"';if(G.shared===false)$('impBox').hidden=true;else $('privacy').textContent='המיקום נראה למי ששלח את הקישור ולמי שנכנס לקבוצה הזו, כדי שתוכלו לקפוץ אחד לשני. אפשר לצאת מהקבוצה מתי שתרצה, מאותו קישור.';$('codeBox').hidden=!G.has_code;
  if(NM){$('name').value=NM;$('who').hidden=true;$('title').textContent='היי '+NM+', לחיצה אחת ואתה במפה'}
  const me=mine();if(me&&me.token)fillDone();else show('form');
  if(QS.get('noapp')){$('impHint').textContent='האפליקציה לא מותקנת בטלפון הזה, אז הקבוצה נשארת פה. אתה כבר במפה של מי ששלח את הקישור.'}
