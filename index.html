@@ -82,6 +82,11 @@ summary{cursor:pointer;color:var(--crema)}
   <div class="big">☕</div>
   <h2 id="doneTitle">אתה במפה</h2>
   <p id="doneText">מעכשיו, כשהוא עובר לידך, אין תירוצים. תכין את הפינג'אנים.</p>
+  <p class="hint" id="crew" hidden></p>
+  <div id="impBox">
+   <button class="btn" id="imp" type="button">📲 הוסף את הקבוצה לאפליקציה שלי</button>
+   <p class="hint" id="impHint">למי שמותקנת אצלו קפה סיגריה. כל מי שבקבוצה נכנס אליך לאפליקציה, ומי שיצטרף אחר כך יתעדכן לבד.</p>
+  </div>
   <button class="btn ghost" id="again" type="button">עדכן את המיקום שלי</button>
   <button class="btn ghost" id="leave" type="button">תוציא אותי מהמפה</button>
   <div class="msg" id="msg2" role="status"></div>
@@ -107,7 +112,11 @@ function parseLoc(txt){let t=txt.trim();try{t=decodeURIComponent(t)}catch(e){}le
  for(const re of[/ll[=.](-?\d+\.\d+),\s*(-?\d+\.\d+)/,/@(-?\d+\.\d+),(-?\d+\.\d+)/,/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,/[?&](?:q|query|daddr|destination|center)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/,/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/])if((m=t.match(re)))return{lat:+m[1],lng:+m[2]};
  if(/goo\.gl|maps\.app/.test(t))return{err:'קישור מקוצר של גוגל לא נפתח פה. תפתח אותו בגוגל מפות, תלחץ על הנעץ ותעתיק את הקואורדינטות (למשל 31.65, 35.12).'};
  return{err:'לא מצאתי מיקום בקישור הזה. נסה קישור שיתוף מוייז.'}}
-function fillDone(){const me=mine();$('doneTitle').textContent=me&&me.name?me.name+', אתה במפה':'אתה במפה';show('done')}
+function fillDone(){const me=mine();$('doneTitle').textContent=me&&me.name?me.name+', אתה במפה':'אתה במפה';show('done');crew()}
+async function crew(){const me=mine();if(!me||!me.token||(G&&G.shared===false))return;try{const rows=await rpc('member_list_pins',{p_group:gid,p_member:me.token})||[];const others=rows.filter(x=>!x.is_me).map(x=>x.name);const c=$('crew');c.hidden=false;c.textContent=others.length?'כבר בקבוצה: '+others.join(', '):'אתה הראשון בקבוצה. השאר בדרך.'}catch(e){}}
+$('imp').addEventListener('click',()=>{const me=mine();if(!me||!me.token)return;
+ const back=location.origin+location.pathname+'?g='+encodeURIComponent(gid)+'&noapp=1';
+ location.href='intent://join?g='+encodeURIComponent(gid)+'&m='+encodeURIComponent(me.token)+'#Intent;scheme=kafesigaria;package=il.kafe.sigaria;S.browser_fallback_url='+encodeURIComponent(back)+';end'});
 async function send(p){
  const name=$('name').value.trim(),phone=$('phone').value.trim(),code=$('code').value.trim();
  if(!name){say('רגע, איך קוראים לך? בלי שם זה סתם נעץ מסתורי.','bad');$('name').focus();return}
@@ -129,15 +138,16 @@ $('go').addEventListener('click',()=>{
 $('goLink').addEventListener('click',()=>{const p=parseLoc($('link').value);if(!p||p.err){say(p?p.err:'תדביק קודם קישור.','bad');return}send(p)});
 $('again').addEventListener('click',()=>{$('who').hidden=false;const me=mine()||{};$('name').value=me.name||'';$('phone').value=me.phone||'';$('code').value=me.code||'';$('title').textContent='עדכון המיקום שלך';$('go').textContent='📍 אני בבית, תעדכן';say('');show('form')});
 $('leave').addEventListener('click',async()=>{const b=$('leave');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='בטוח? לחץ שוב';return}
- const me=mine();try{if(me&&me.token)await rpc('leave_group',{p_member:me.token});localStorage.removeItem(LSK);$('doneTitle').textContent='יצאת מהמפה';$('doneText').textContent='המיקום שלך נמחק. הקפה הבא יצטרך הזמנה רגילה.';$('again').hidden=true;b.hidden=true}
+ const me=mine();try{if(me&&me.token)await rpc('leave_group',{p_member:me.token});localStorage.removeItem(LSK);$('doneTitle').textContent='יצאת מהמפה';$('doneText').textContent='המיקום שלך נמחק. הקפה הבא יצטרך הזמנה רגילה.';$('again').hidden=true;b.hidden=true;$('impBox').hidden=true;$('crew').hidden=true}
  catch(e){say2('לא הצלחתי למחוק. נסה שוב עוד רגע.','bad')}});
 (async()=>{
  if(!/^[0-9a-f-]{36}$/i.test(gid)){show('broken');return}
  try{G=await rpc('group_info',{p_group:gid})}catch(e){$('brokenWhy').textContent='אין חיבור כרגע. נסה לרענן עוד רגע.';show('broken');return}
  if(!G){$('brokenWhy').textContent='הקבוצה הזו כבר לא קיימת.';show('broken');return}
- $('sub').textContent='קבוצת "'+G.name+'"';$('codeBox').hidden=!G.has_code;
+ $('sub').textContent='קבוצת "'+G.name+'"';if(G.shared===false)$('impBox').hidden=true;$('codeBox').hidden=!G.has_code;
  if(NM){$('name').value=NM;$('who').hidden=true;$('title').textContent='היי '+NM+', לחיצה אחת ואתה במפה'}
  const me=mine();if(me&&me.token)fillDone();else show('form');
+ if(QS.get('noapp')){$('impHint').textContent='האפליקציה לא מותקנת בטלפון הזה, אז הקבוצה נשארת פה. אתה כבר במפה של מי ששלח את הקישור.'}
 })();
 }
 </script>
