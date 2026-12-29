@@ -280,7 +280,7 @@ function clearInviteUrl(){try{if(!APP&&location.search)history.replaceState(null
 window.fomoJoin=id=>{if(/^[0-9a-f-]{36}$/i.test(id))openInvite(id)};
 // bridge to Kafe Sigaria
 async function goKafeInvite(id,fresh){try{const g=await rpc('fomo_invite_kafe',{p_invite:id});
-  const u=KAFE+'?g='+g+(S.me&&S.me.name?'&n='+encodeURIComponent(S.me.name):'')+(S.me&&S.me.phone?'&p='+encodeURIComponent(S.me.phone):'');
+  const u=KAFE+'?g='+g+'&from=fomo'+(S.me&&S.me.name?'&n='+encodeURIComponent(S.me.name):'')+(S.me&&S.me.phone?'&p='+encodeURIComponent(S.me.phone):'');
   if(fresh)toast('מחוברים ב-FOMO. עכשיו נכנסים לקפה סיגריה',3000);
   setTimeout(()=>{if(APP)openUrl(u);else location.href=u},fresh?1200:0)}catch(e){netErr(e)}}
 async function kafeJoin(k){try{const r=await rpc('fomo_kafe_join',Object.assign(auth(),{p_group:k}));pendingKafe=null;clearInviteUrl();
