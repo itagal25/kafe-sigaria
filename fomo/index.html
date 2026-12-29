@@ -222,7 +222,7 @@ function toast(m,ms){const d=document.createElement('div');d.className='toast';d
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function rpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('http '+r.status));return j}
 const auth=()=>({p_id:S.me.id,p_token:S.me.token});
-function netErr(e){toast(/auth/.test(e.message)?'החשבון לא נמצא בענן. אולי נמחק.':'אין חיבור לשרת. בדוק אינטרנט ונסה שוב.')}
+function netErr(e){if(/^auth$/.test(e.message)&&S.me){S.me=null;S.friends=[];S.snap=null;S.scan=null;save();syncNative();show('vHello');toast('החשבון לא נמצא בענן. נרשמים מחדש בשם.',3500);return}toast('אין חיבור לשרת. בדוק אינטרנט ונסה שוב.')}
 
 // geo
 function km(a,b,c,d){const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*6371*Math.asin(Math.sqrt(h))}
@@ -285,7 +285,7 @@ async function goKafeInvite(id,fresh){try{const g=await rpc('fomo_invite_kafe',{
   setTimeout(()=>{if(APP)openUrl(u);else location.href=u},fresh?1200:0)}catch(e){netErr(e)}}
 async function kafeJoin(k){try{const r=await rpc('fomo_kafe_join',Object.assign(auth(),{p_group:k}));pendingKafe=null;clearInviteUrl();
   toast(r.added?'מחוברים! '+(r.added>1?r.added+' חברים מהקבוצה':'חבר אחד מהקבוצה'):'נכנסת. מי מהקבוצה שיצטרף ל-FOMO יופיע אצלך',3500);show('vNear')}
-  catch(e){pendingKafe=null;if(/not shared/.test(e.message)){pendingPair=false;show('vPair')}else netErr(e)}}
+  catch(e){if(/not shared/.test(e.message)){pendingKafe=null;show('vPair')}else{if(!/^auth$/.test(e.message))pendingKafe=null;netErr(e)}}}
 function parseLink(str){const g=re=>{const m=str.match(re);return m?m[1]:null};let n=g(/[?#&]n=([^&#]*)/),p=g(/[?#&]p=([^&#]*)/);
   try{n=n&&decodeURIComponent(n.replace(/\+/g,' '))}catch(e){n=null}try{p=p&&decodeURIComponent(p)}catch(e){p=null}
   return{i:g(/[?#&]i=([0-9a-fA-F-]{36})/),k:g(/[?#&]k=([0-9a-fA-F-]{36})/),pair:/[?#&]pair=1/.test(str),n:n&&n.slice(0,40),p:p&&p.slice(0,20)}}
