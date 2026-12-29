@@ -57,10 +57,12 @@ summary{cursor:pointer;color:var(--crema)}
  <div class="card" id="form" hidden>
   <h2 id="title">תכניס את עצמך למפה</h2>
   <p style="margin:0">החבר ששלח לך את הקישור בונה מפה של החבר'ה. כשהוא יעבור לידך, הוא יודיע מראש ותעצרו לקפה. לוחצים כשאתה <b>בבית</b>, והמיקום נכנס לבד.</p>
+  <div id="who">
   <label for="name">איך קוראים לך</label>
   <input id="name" type="text" autocomplete="name" maxlength="40" placeholder="למשל: יוסי מהמילואים">
   <label for="phone">טלפון, בשביל הוואטסאפ (לא חובה)</label>
   <input id="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="050-0000000">
+  </div>
   <div id="codeBox" hidden>
    <label for="code">קוד הקבוצה (מי ששלח לך את הקישור יודע אותו)</label>
    <input id="code" type="text" autocomplete="off" maxlength="30">
@@ -91,7 +93,7 @@ const SB='https://yqobnsagpzdmnfuukuuu.supabase.co',KEY='sb_publishable_TjOX0rNh
 const $=id=>document.getElementById(id);
 const show=id=>{for(const s of['loading','broken','form','done'])$(s).hidden=s!==id};
 const rpc=async(fn,body)=>{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('שגיאה '+r.status));return j};
-const gid=new URLSearchParams(location.search).get('g')||'';
+const QS=new URLSearchParams(location.search),gid=QS.get('g')||'',NM=(QS.get('n')||'').trim().slice(0,40);
 const LSK='ks-member-'+gid;
 let G=null;
 const say=(t,cls)=>{const m=$('msg');m.textContent=t;m.className='msg '+(cls||'')};
@@ -125,7 +127,7 @@ $('go').addEventListener('click',()=>{
   {enableHighAccuracy:true,timeout:20000,maximumAge:60000});
 });
 $('goLink').addEventListener('click',()=>{const p=parseLoc($('link').value);if(!p||p.err){say(p?p.err:'תדביק קודם קישור.','bad');return}send(p)});
-$('again').addEventListener('click',()=>{const me=mine()||{};$('name').value=me.name||'';$('phone').value=me.phone||'';$('code').value=me.code||'';$('title').textContent='עדכון המיקום שלך';$('go').textContent='📍 אני בבית, תעדכן';say('');show('form')});
+$('again').addEventListener('click',()=>{$('who').hidden=false;const me=mine()||{};$('name').value=me.name||'';$('phone').value=me.phone||'';$('code').value=me.code||'';$('title').textContent='עדכון המיקום שלך';$('go').textContent='📍 אני בבית, תעדכן';say('');show('form')});
 $('leave').addEventListener('click',async()=>{const b=$('leave');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='בטוח? לחץ שוב';return}
  const me=mine();try{if(me&&me.token)await rpc('leave_group',{p_member:me.token});localStorage.removeItem(LSK);$('doneTitle').textContent='יצאת מהמפה';$('doneText').textContent='המיקום שלך נמחק. הקפה הבא יצטרך הזמנה רגילה.';$('again').hidden=true;b.hidden=true}
  catch(e){say2('לא הצלחתי למחוק. נסה שוב עוד רגע.','bad')}});
@@ -134,6 +136,7 @@ $('leave').addEventListener('click',async()=>{const b=$('leave');if(!b.dataset.s
  try{G=await rpc('group_info',{p_group:gid})}catch(e){$('brokenWhy').textContent='אין חיבור כרגע. נסה לרענן עוד רגע.';show('broken');return}
  if(!G){$('brokenWhy').textContent='הקבוצה הזו כבר לא קיימת.';show('broken');return}
  $('sub').textContent='קבוצת "'+G.name+'"';$('codeBox').hidden=!G.has_code;
+ if(NM){$('name').value=NM;$('who').hidden=true;$('title').textContent='היי '+NM+', לחיצה אחת ואתה במפה'}
  const me=mine();if(me&&me.token)fillDone();else show('form');
 })();
 }
