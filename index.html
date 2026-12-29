@@ -38,11 +38,6 @@ summary{cursor:pointer;color:var(--crema)}
 .big{font-size:60px;text-align:center;line-height:1}
 .center{text-align:center}
 [hidden]{display:none!important}
-.opt{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;cursor:pointer;color:var(--ink);font-size:16px}
-.opt input{width:auto;min-height:0;margin-top:5px;accent-color:var(--ember);flex:none}
-.opt b{display:block;color:var(--crema)}
-.opt span{display:block;font-size:13px;color:var(--soft);line-height:1.45}
-.lnk{background:none;border:0;color:var(--crema);text-decoration:underline;padding:0;cursor:pointer;font-size:13px}
 </style>
 </head>
 <body>
@@ -62,6 +57,11 @@ summary{cursor:pointer;color:var(--crema)}
  <div class="card" id="form" hidden>
   <h2 id="title">תכניס את עצמך למפה</h2>
   <p style="margin:0">החבר ששלח לך את הקישור בונה מפה של החברים. כשהוא יעבור לידך, הוא יודיע מראש ותעצרו לקפה. לוחצים כשאתה <b>בבית</b>, והמיקום נכנס לבד.</p>
+  <div id="dualBox" hidden style="margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)">
+   <b>הקישור הזה מחבר אותך לשתי אפליקציות</b>
+   <p class="hint" style="margin:6px 0 0"><b>קפה סיגריה</b>: מי ששלח לך את הקישור רואה את הבית שלך על המפה. כשהוא עובר לידך בדרך, הוא יודיע מראש ותעצרו לקפה.</p>
+   <p class="hint" style="margin:6px 0 0"><b>FOMO</b>: אפליקציה תאומה. כל אחד משתף מתי שהוא רוצה איפה הוא בערך נמצא, ורואים מי מהחברים באזור. בלי מעקב חי.</p>
+  </div>
   <div id="who">
   <label for="name">איך קוראים לך</label>
   <input id="name" type="text" autocomplete="name" maxlength="40" placeholder="למשל: יוסי מהמילואים">
@@ -72,11 +72,6 @@ summary{cursor:pointer;color:var(--crema)}
    <label for="code">קוד הקבוצה (מי ששלח לך את הקישור יודע אותו)</label>
    <input id="code" type="text" autocomplete="off" maxlength="30">
   </div>
-  <div id="appChoice">
-   <label style="margin-top:14px">להירשם ל:</label>
-   <label class="opt"><input type="radio" name="ap" value="k" checked><div><b>רק קפה סיגריה</b><span>החבר ששלח לך את הקישור רואה את הבית שלך על המפה. כשהוא עובר לידך בדרך, הוא יודיע מראש ותעצרו לקפה.</span></div></label>
-   <label class="opt"><input type="radio" name="ap" value="b"><div><b>קפה סיגריה וגם FOMO</b><span>בנוסף, אפליקציה תאומה: כל אחד משתף מתי שהוא רוצה איפה הוא בערך נמצא, ורואים מי מהחברים באזור. בלי מעקב חי.</span></div></label>
-  </div>
   <button class="btn" id="go" type="button">📍 אני בבית, תכניס אותי</button>
   <div class="msg" id="msg" role="status"></div>
   <details id="manual">
@@ -85,7 +80,6 @@ summary{cursor:pointer;color:var(--crema)}
    <input id="link" type="text" placeholder="https://waze.com/ul/…">
    <button class="btn ghost" id="goLink" type="button">תכניס אותי לפי הקישור</button>
   </details>
-  <p class="hint" id="ownerFomo" hidden>שלחת את הקישור הזה? <button class="lnk" id="ownerGo" type="button">הצטרף ל-FOMO עם מי שנרשם דרכו, בלי להיכנס למפה</button></p>
   <p class="hint" id="privacy">רק מי ששלח לך את הקישור רואה את המיקום. מישהו אחר שיקבל את הקישור יכול רק להוסיף את עצמו. אפשר לצאת מהמפה מתי שתרצה, מאותו קישור.</p>
  </div>
 
@@ -98,10 +92,7 @@ summary{cursor:pointer;color:var(--crema)}
    <button class="btn" id="imp" type="button">📲 הוסף את כולם לאפליקציה שלי</button>
    <p class="hint" id="impHint">למי שמותקנת אצלו קפה סיגריה. כל מי שנכנס לקישור הזה ייכנס לרשימת החברים שלך, ומי שיצטרף אחר כך יתעדכן לבד.</p>
   </div>
-  <div id="fomoBox">
-   <button class="btn ghost" id="fomoGo" type="button">להצטרף גם ל-FOMO</button>
-   <p class="hint">בנוסף, אפליקציה תאומה: כל אחד משתף מתי שהוא רוצה איפה הוא בערך נמצא, ורואים מי מהחברים באזור. בלי מעקב חי.</p>
-  </div>
+  <div id="fomoBox" hidden><button class="btn" id="goF" type="button">המשך ל-FOMO</button><p class="hint">הקישור מחבר אותך גם ל-FOMO, כדי שתראו מתי אתם באותו אזור.</p></div>
   <button class="btn ghost" id="again" type="button">עדכן את המיקום שלי</button>
   <button class="btn ghost" id="leave" type="button">תוציא אותי מהמפה</button>
   <div class="msg" id="msg2" role="status"></div>
@@ -113,11 +104,11 @@ const SB='https://yqobnsagpzdmnfuukuuu.supabase.co',KEY='sb_publishable_TjOX0rNh
 const $=id=>document.getElementById(id);
 const show=id=>{for(const s of['loading','broken','form','done'])$(s).hidden=s!==id};
 const rpc=async(fn,body)=>{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('שגיאה '+r.status));return j};
-const QS=new URLSearchParams(location.search),gid=QS.get('g')||'',NM=(QS.get('n')||'').trim().slice(0,40);
-const LSK='ks-member-'+gid,PH=(QS.get('p')||'').trim().slice(0,20),FW='https://itagal25.github.io/kafe-sigaria/fomo/',FROMF=QS.get('from')==='fomo';
-function goFomo(withMe){const me=withMe?mine():null;let q=(G&&G.shared===false)?'pair=1':'k='+encodeURIComponent(gid);
- if(me&&me.name)q+='&n='+encodeURIComponent(me.name);if(me&&me.phone)q+='&p='+encodeURIComponent(me.phone);
- if(/Android/i.test(navigator.userAgent))location.href='intent://join?'+q+'#Intent;scheme=fomo;package=il.fomo.app;S.browser_fallback_url='+encodeURIComponent(FW+'?'+q)+';end';else location.href=FW+'?'+q}
+const QS=new URLSearchParams(location.search),gid=QS.get('g')||'',NM=(QS.get('n')||'').trim().slice(0,40),PH=(QS.get('p')||'').trim().slice(0,20);
+const FOMO='https://itagal25.github.io/kafe-sigaria/fomo/';let DUAL=false;
+function goFomo(){const me=mine()||{};const q='kd='+gid+(me.name?'&n='+encodeURIComponent(me.name):'')+(me.phone?'&p='+encodeURIComponent(me.phone):'');
+ if(/Android/i.test(navigator.userAgent))location.href='intent://join?'+q+'#Intent;scheme=fomo;package=il.fomo.app;S.browser_fallback_url='+encodeURIComponent(FOMO+'?'+q)+';end';else location.href=FOMO+'?'+q}
+const LSK='ks-member-'+gid;
 let G=null;
 const say=(t,cls)=>{const m=$('msg');m.textContent=t;m.className='msg '+(cls||'')};
 const say2=(t,cls)=>{const m=$('msg2');m.textContent=t;m.className='msg '+(cls||'')};
@@ -130,7 +121,8 @@ function parseLoc(txt){let t=txt.trim();try{t=decodeURIComponent(t)}catch(e){}le
  for(const re of[/ll[=.](-?\d+\.\d+),\s*(-?\d+\.\d+)/,/@(-?\d+\.\d+),(-?\d+\.\d+)/,/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,/[?&](?:q|query|daddr|destination|center)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/,/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/])if((m=t.match(re)))return{lat:+m[1],lng:+m[2]};
  if(/goo\.gl|maps\.app/.test(t))return{err:'קישור מקוצר של גוגל לא נפתח פה. תפתח אותו בגוגל מפות, תלחץ על הנעץ ותעתיק את הקואורדינטות (למשל 31.65, 35.12).'};
  return{err:'לא מצאתי מיקום בקישור הזה. נסה קישור שיתוף מוייז.'}}
-function fillDone(){const me=mine();$('doneTitle').textContent=me&&me.name?me.name+', אתה במפה':'אתה במפה';show('done');crew()}
+function fillDone(){const me=mine();$('doneTitle').textContent=me&&me.name?me.name+', אתה במפה':'אתה במפה';$('fomoBox').hidden=!DUAL;show('done');crew()}
+$('goF').addEventListener('click',goFomo);
 async function crew(){const me=mine();if(!me||!me.token||(G&&G.shared===false))return;try{const rows=await rpc('member_list_pins',{p_group:gid,p_member:me.token})||[];const others=rows.filter(x=>!x.is_me).map(x=>x.name);const c=$('crew');c.hidden=false;c.textContent=others.length?'כבר בקבוצה: '+others.join(', '):'אתה הראשון בקבוצה. השאר בדרך.'}catch(e){}}
 $('imp').addEventListener('click',()=>{const me=mine();if(!me||!me.token)return;
  const back=location.origin+location.pathname+'?g='+encodeURIComponent(gid)+'&noapp=1';
@@ -143,8 +135,8 @@ async function send(p){
  say('שולח…');
  const me=mine();
  try{const r=await rpc('join_group',{p_group:gid,p_code:code||null,p_name:name,p_lat:p.lat,p_lng:p.lng,p_phone:phone||null,p_member:me&&me.token||null});
-  localStorage.setItem(LSK,JSON.stringify({token:r.member_token,name,phone,code}));fillDone();say2('');
-  const ap=document.querySelector('input[name=ap]:checked');if(ap&&ap.value==='b'){say2('נכנסת למפה. עכשיו ממשיכים ל-FOMO…','ok');setTimeout(()=>goFomo(true),1200)}}
+  const first=!me;localStorage.setItem(LSK,JSON.stringify({token:r.member_token,name,phone,code}));fillDone();say2('');
+  if(DUAL&&first){say2('נכנסת למפה. עכשיו ממשיכים ל-FOMO…','good');setTimeout(goFomo,1500)}}
  catch(e){say(/wrong code/.test(e.message)?'הקוד לא נכון. תבדוק עם מי ששלח לך את הקישור.':/full/.test(e.message)?'המפה הזו מלאה.':'משהו נתקע בשליחה. נסה שוב עוד רגע.','bad')}
 }
 $('go').addEventListener('click',()=>{
@@ -154,8 +146,6 @@ $('go').addEventListener('click',()=>{
   err=>{b.disabled=false;say(err.code===1?'לא אישרת מיקום. אפשר לאשר בהגדרות הדפדפן, או להדביק קישור למטה.':'לא הצלחתי לתפוס GPS. נסה שוב ליד חלון, או תדביק קישור למטה.','bad');$('manual').open=true},
   {enableHighAccuracy:true,timeout:20000,maximumAge:60000});
 });
-$('fomoGo').addEventListener('click',()=>goFomo(true));
-$('ownerGo').addEventListener('click',()=>goFomo(false));
 $('goLink').addEventListener('click',()=>{const p=parseLoc($('link').value);if(!p||p.err){say(p?p.err:'תדביק קודם קישור.','bad');return}send(p)});
 $('again').addEventListener('click',()=>{$('who').hidden=false;const me=mine()||{};$('name').value=me.name||'';$('phone').value=me.phone||'';$('code').value=me.code||'';$('title').textContent='עדכון המיקום שלך';$('go').textContent='📍 אני בבית, תעדכן';say('');show('form')});
 $('leave').addEventListener('click',async()=>{const b=$('leave');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='בטוח? לחץ שוב';return}
@@ -165,7 +155,9 @@ $('leave').addEventListener('click',async()=>{const b=$('leave');if(!b.dataset.s
  if(!/^[0-9a-f-]{36}$/i.test(gid)){show('broken');return}
  try{G=await rpc('group_info',{p_group:gid})}catch(e){$('brokenWhy').textContent='אין חיבור כרגע. נסה לרענן עוד רגע.';show('broken');return}
  if(!G){$('brokenWhy').textContent='הקבוצה הזו כבר לא קיימת.';show('broken');return}
- $('sub').textContent='קבוצת "'+G.name+'"';if(G.shared===false)$('impBox').hidden=true;else $('privacy').textContent='המיקום נראה למי ששלח את הקישור ולמי שנכנס לקבוצה הזו, כדי שתוכלו לקפוץ אחד לשני. אפשר לצאת מהקבוצה מתי שתרצה, מאותו קישור.';$('codeBox').hidden=!G.has_code;if(G.shared!==false&&!FROMF)$('ownerFomo').hidden=false;if(PH)$('phone').value=PH;if(FROMF){$('appChoice').hidden=true;$('fomoBox').hidden=true}
+ try{const d=await rpc('kafe_dual_info',{p_group:gid});DUAL=!!(d&&d.dual&&(QS.get('f')==='1'||d.all)&&QS.get('from')!=='fomo')}catch(e){}
+ $('dualBox').hidden=!DUAL;if(PH)$('phone').value=PH;
+ $('sub').textContent='קבוצת "'+G.name+'"';if(G.shared===false)$('impBox').hidden=true;else $('privacy').textContent='המיקום נראה למי ששלח את הקישור ולמי שנכנס לקבוצה הזו, כדי שתוכלו לקפוץ אחד לשני. אפשר לצאת מהקבוצה מתי שתרצה, מאותו קישור.';$('codeBox').hidden=!G.has_code;
  if(NM){$('name').value=NM;$('who').hidden=true;$('title').textContent='היי '+NM+', לחיצה אחת ואתה במפה'}
  const me=mine();if(me&&me.token)fillDone();else show('form');
  if(QS.get('noapp')){$('impHint').textContent='האפליקציה לא מותקנת בטלפון הזה, אז הקבוצה נשארת פה. אתה כבר במפה של מי ששלח את הקישור.'}

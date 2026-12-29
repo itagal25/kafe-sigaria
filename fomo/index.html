@@ -60,6 +60,8 @@ a{color:var(--br)}
 .opt input{margin-top:5px;accent-color:var(--br);flex:none}
 .opt b{display:block}
 .opt span{display:block;font-size:13px;color:var(--mut);line-height:1.45}
+.dual .nm{font-weight:600}
+.dual .mut{line-height:1.55;margin-top:4px}
 </style>
 </head>
 <body>
@@ -76,7 +78,7 @@ a{color:var(--br)}
     <input type="text" id="inName" maxlength="40" placeholder="השם שהחברים יראו">
     <label for="inPhone">מספר וואטסאפ (רשות)</label>
     <input type="tel" id="inPhone" maxlength="20" placeholder="כדי שחברים יוכלו לכתוב לך בלחיצה">
-    <div class="choice hide" id="helloChoice"><div class="mut" style="margin-top:12px">להירשם ל:</div><label class="opt"><input type="radio" name="hc" value="f" checked><div><b>רק FOMO</b><span>רואים מי מהחברים נמצא באזור שלך, לפי צילום מיקום מקורב שכל אחד משתף מתי שהוא רוצה. בלי מעקב חי.</span></div></label><label class="opt"><input type="radio" name="hc" value="b"><div><b>FOMO וגם קפה סיגריה</b><span>בנוסף נכנסים למפת הקפה: שומרים את מיקום הבית שלך, וכשחבר עובר לידך בדרך הוא יודע לעצור אצלך לקפה.</span></div></label></div>
+    <div class="dual hide" id="helloDual"><div class="nm" style="margin-top:12px">הקישור הזה מחבר אותך לשתי אפליקציות</div><div class="mut"><b>FOMO</b>: רואים מי מהחברים נמצא באזור, לפי צילום מיקום מקורב שכל אחד משתף מתי שהוא רוצה. בלי מעקב חי.<br><b>קפה סיגריה</b>: שומרים את מיקום הבית שלך, וכשהחבר עובר לידך בדרך הוא יודע לעצור אצלך לקפה.</div></div>
     <button class="big" id="btnStart">יאללה, מתחילים</button>
   </div>
 </section>
@@ -86,20 +88,20 @@ a{color:var(--br)}
   <div class="card">
     <h2 id="invTitle">הזמנה ל-FOMO</h2>
     <p id="invText" class="mut"></p>
-    <div class="choice" id="invChoice"><div class="mut" style="margin-top:12px">להירשם ל:</div><label class="opt"><input type="radio" name="ic" value="f" checked><div><b>רק FOMO</b><span>רואים מי מהחברים נמצא באזור שלך, לפי צילום מיקום מקורב שכל אחד משתף מתי שהוא רוצה. בלי מעקב חי.</span></div></label><label class="opt"><input type="radio" name="ic" value="b"><div><b>FOMO וגם קפה סיגריה</b><span>בנוסף נכנסים למפת הקפה: שומרים את מיקום הבית שלך, וכשחבר עובר לידך בדרך הוא יודע לעצור אצלך לקפה.</span></div></label></div>
+    <div class="dual hide" id="invDual"><div class="nm" style="margin-top:12px">הקישור הזה מחבר אותך לשתי אפליקציות</div><div class="mut"><b>FOMO</b>: רואים מי מהחברים נמצא באזור, לפי צילום מיקום מקורב שכל אחד משתף מתי שהוא רוצה. בלי מעקב חי.<br><b>קפה סיגריה</b>: שומרים את מיקום הבית שלך, וכשהחבר עובר לידך בדרך הוא יודע לעצור אצלך לקפה.</div></div>
     <button class="big" id="btnInvJoin">הצטרף</button>
     <button class="big or hide" id="btnInvApp">יש לי את FOMO, פתח באפליקציה</button>
     <button class="btn" id="btnInvSkip" style="margin-top:10px">לא עכשיו</button>
   </div>
 </section>
 
-<!-- pair -->
+<!-- connect the two apps on this phone -->
 <section id="vPair" class="hide">
   <div class="card">
-    <h2>נרשמת ל-FOMO</h2>
-    <p class="mut">כדי שאתה והחבר ששלח לך את הקישור של קפה סיגריה תראו אחד את השני גם ב-FOMO, שלח לו קישור. הוא לוחץ, ואתם מחוברים.</p>
-    <button class="big" id="btnPairSend">שלח לו קישור בוואטסאפ</button>
-    <button class="btn" id="btnPairSkip" style="margin-top:10px">אחר כך</button>
+    <h2>לחבר את FOMO לקפה סיגריה?</h2>
+    <p class="mut">ביקשת מקפה סיגריה לשתף גם ב-FOMO. אחרי החיבור, קישור ששולחים מאחת האפליקציות יכול לחבר את החברים לשתיהן. החיבור הוא רק בטלפון הזה.</p>
+    <button class="big" id="btnPairOk">לחבר</button>
+    <button class="btn" id="btnPairNo" style="margin-top:10px">לא עכשיו</button>
   </div>
 </section>
 
@@ -125,16 +127,20 @@ a{color:var(--br)}
   <div class="card">
     <h2>להוסיף חברים</h2>
     <div class="mut">שולחים קישור בוואטסאפ. מי שלוחץ עליו נכנס לרשימה שלך, ואתה לשלו.</div>
+    <div id="linkFor" class="hide"><div class="mut" style="margin-top:12px">הקישור יחבר ל:</div>
+      <label class="opt"><input type="radio" name="lk" value="f"><div><b>רק FOMO</b><span>אתה והחבר תראו אחד את השני כשאתם באותו אזור.</span></div></label>
+      <label class="opt"><input type="radio" name="lk" value="b"><div><b>FOMO וגם קפה סיגריה</b><span>בנוסף, החבר שומר את הבית שלו במפת הקפה שלך, וכשתעבור לידו בדרך תדע לעצור אצלו לקפה.</span></div></label>
+    </div>
     <div class="row2" style="margin-top:10px">
       <button class="big" style="margin:0" id="btnLink1">קישור לחבר אחד</button>
       <button class="big or" style="margin:0" id="btnLinkG">קישור לקבוצה</button>
     </div>
     <div class="mut" style="margin-top:8px">בקישור לקבוצה, כל מי שנכנס רואה את כל מי שנכנס דרך אותו קישור.</div>
   </div>
-  <div class="card hide" id="kafeCard">
-    <h2>לראות אותם גם בקפה סיגריה</h2>
-    <div class="mut">מי שנרשם דרך קישור שלך גם לקפה סיגריה נכנס לקבוצת קפה סיגריה של אותו קישור. כדי לראות אותו באפליקציית קפה סיגריה, פתח את הקבוצה, הכנס את עצמך, ולחץ שם "הוסף את כולם לאפליקציה שלי".</div>
-    <div id="kafeLinks"></div>
+  <div class="card" id="grpCard">
+    <div style="display:flex;align-items:center;justify-content:space-between"><h2 style="margin:0">קבוצות</h2><button class="btn" id="btnGrpNew">קבוצה חדשה</button></div>
+    <div class="mut" style="margin-top:6px">משייכים חברים לקבוצה, למשל "חברים מהישיבה". כשכמה מאותה קבוצה קרובים אליך, תקבל התראה. רק אתה רואה את הקבוצות שלך.</div>
+    <div id="grpList"></div>
   </div>
   <div class="card">
     <h2 id="frTitle">החברים שלי</h2>
@@ -164,6 +170,13 @@ a{color:var(--br)}
       <label class="sw" style="margin:0"><input type="checkbox" id="swNotify"><span></span></label>
     </div>
   </div>
+  <div class="card hide" id="kafeSetCard">
+    <h2>קפה סיגריה</h2>
+    <div class="f" style="border-top:0">
+      <div class="who"><div class="nm">לשתף גם בקפה סיגריה</div><div class="det">כשזה פועל, כל קישור שלך מחבר גם לקפה סיגריה, גם קישורים ששלחת קודם. מי שנכנס דרכם מעכשיו שומר את הבית שלו במפת הקפה שלך. אפשר להדליק ולכבות מתי שרוצים.</div></div>
+      <label class="sw" style="margin:0"><input type="checkbox" id="swKafe"><span></span></label>
+    </div>
+  </div>
   <div class="card">
     <h2>הפרטים שלי</h2>
     <label for="setName">השם שלך</label>
@@ -180,7 +193,7 @@ a{color:var(--br)}
       <button class="btn red" id="btnDelete">מחק את החשבון</button>
     </div>
     <div class="row2 hide" id="appSetRow" style="margin-top:10px"><button class="btn" id="btnAppSet">הגדרות האפליקציה בטלפון</button></div>
-    <div class="mut" style="margin-top:10px" id="ver">FOMO גרסה 1.1</div>
+    <div class="mut" style="margin-top:10px" id="ver">FOMO גרסה 2.0</div>
   </div>
 </section>
 </main>
@@ -190,6 +203,18 @@ a{color:var(--br)}
   <button data-v="vFriends">חברים</button>
   <button data-v="vSet">הגדרות</button>
 </nav>
+
+<div id="grpModal" class="modal hide"><div class="box">
+  <h2 style="margin-top:0" id="grpMTitle">קבוצה חדשה</h2>
+  <label for="grpName">שם הקבוצה</label>
+  <input type="text" id="grpName" maxlength="40" placeholder="למשל: הגרעין">
+  <div class="mut" style="margin-top:10px">להתריע כשקרובים אליי לפחות:</div>
+  <div class="chips" id="grpMin"></div>
+  <div class="mut" style="margin-top:10px">מי בקבוצה:</div>
+  <div id="grpPick" style="max-height:38vh;overflow:auto"></div>
+  <button class="big" id="grpSave">שמור</button>
+  <div class="row2" style="margin-top:10px"><button class="btn red" id="grpDel">מחק קבוצה</button><button class="btn" id="grpCancel">ביטול</button></div>
+</div></div>
 
 <div id="bgModal" class="modal hide"><div class="box">
   <h2 style="margin-top:0">שיתוף אוטומטי ברקע</h2>
@@ -222,7 +247,7 @@ function toast(m,ms){const d=document.createElement('div');d.className='toast';d
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function rpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('http '+r.status));return j}
 const auth=()=>({p_id:S.me.id,p_token:S.me.token});
-function netErr(e){if(/^auth$/.test(e.message)&&S.me){S.me=null;S.friends=[];S.snap=null;S.scan=null;save();syncNative();show('vHello');toast('החשבון לא נמצא בענן. נרשמים מחדש בשם.',3500);return}toast('אין חיבור לשרת. בדוק אינטרנט ונסה שוב.')}
+function netErr(e){if(/not paired/.test(e.message)){S.paired=false;save();toast('צריך לחבר קודם את FOMO לקפה סיגריה');return}if(/^auth$/.test(e.message)&&S.me){S.me=null;S.friends=[];S.snap=null;S.scan=null;save();syncNative();show('vHello');toast('החשבון לא נמצא בענן. נרשמים מחדש בשם.',3500);return}toast('אין חיבור לשרת. בדוק אינטרנט ונסה שוב.')}
 
 // geo
 function km(a,b,c,d){const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*6371*Math.asin(Math.sqrt(h))}
@@ -245,60 +270,78 @@ function getLoc(){return new Promise((ok,err)=>{if(APP){locRes={ok,err};FOMO.get
 // views
 let cur='vNear';
 function show(v){for(const id of['vHello','vInvite','vPair','vNear','vFriends','vSet'])$(id).classList.toggle('hide',id!==v);cur=v;$('nav').classList.toggle('hide',!S.me||v==='vHello'||v==='vInvite'||v==='vPair');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  if(v==='vNear')renderNear();if(v==='vFriends'){renderFriends();loadFriends()}if(v==='vSet')renderSet();window.scrollTo(0,0)}
+  if(v==='vNear')renderNear();if(v==='vFriends'){renderFriends();loadFriends();loadGroups()}if(v==='vSet')renderSet();window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 // onboarding
-let pendingInvite=null,pendingKafe=null,pendingPair=false;
+let pendingInvite=null,pendingKg=null,pendingKd=null,pendingPc=null,afterPair=null;
 const KAFE='https://itagal25.github.io/kafe-sigaria/';
-function pick(nm){const r=document.querySelector('input[name='+nm+']:checked');return !!(r&&r.value==='b')}
+const CAN_PAIR=APP&&typeof FOMO.openApp!=='undefined';
+const DUAL_DESC='FOMO מראה מי מהחברים נמצא באזור שלך, לפי צילום מיקום מקורב שכל אחד משתף מתי שהוא רוצה. בלי מעקב חי.';
 $('btnStart').onclick=async()=>{const n=$('inName').value.trim();if(!n){toast('צריך שם, כדי שהחברים ידעו מי זה');return}
   $('btnStart').disabled=true;try{const r=await rpc('fomo_register',{p_name:n,p_phone:$('inPhone').value.trim()||null});S.me={id:r.id,token:r.token,name:n,phone:$('inPhone').value.trim()};save();syncNative();
-  if(pendingInvite)await acceptInvite(pendingInvite,pick('hc'));else if(pendingKafe)await kafeJoin(pendingKafe);else if(pendingPair){pendingPair=false;clearInviteUrl();show('vPair')}else show('vNear')}catch(e){netErr(e)}finally{$('btnStart').disabled=false}};
+  if(pendingInvite)await acceptInvite(pendingInvite);else if(pendingKd)await dualJoin(pendingKd);else if(pendingPc)show('vPair');else show('vNear')}catch(e){netErr(e)}finally{$('btnStart').disabled=false}};
 
 // invites
 async function openInvite(id){pendingInvite=id;let info=null;try{info=await rpc('fomo_invite_info',{p_invite:id})}catch(e){}
   if(!info){toast('הקישור הזה לא תקין או שנמחק');pendingInvite=null;if(S.me)show('vNear');else show('vHello');return}
   if(info.used){toast('הקישור לחבר אחד כבר נוצל. בקש מ'+info.owner+' קישור חדש.',4000);pendingInvite=null;S.me?show('vNear'):show('vHello');return}
-  if(!S.me){$('helloTitle').textContent=info.owner+' מזמין אותך ל-FOMO';$('helloSub').textContent='FOMO מראה מי מהחברים נמצא באזור שלך, לפי צילום מיקום שכל אחד משתף מתי שהוא רוצה. בלי מעקב חי. כתוב את השם שלך ואתם מחוברים.';
-    $('helloChoice').classList.remove('hide');show('vHello');
+  pendingKg=info.kafe_group||null;
+  if(!S.me){$('helloTitle').textContent=info.owner+' מזמין אותך'+(pendingKg?'':' ל-FOMO');$('helloSub').textContent=pendingKg?'כתוב את השם שלך ואתם מחוברים.':DUAL_DESC+' כתוב את השם שלך ואתם מחוברים.';
+    $('helloDual').classList.toggle('hide',!pendingKg);show('vHello');
     if(!APP&&/Android/i.test(navigator.userAgent)&&!$('helloApp')){const b=document.createElement('button');b.id='helloApp';b.className='btn';b.style.marginTop='10px';b.textContent='יש לי את FOMO, פתח באפליקציה';b.onclick=()=>location.href='intent://join?i='+id+'#Intent;scheme=fomo;package=il.fomo.app;end';$('btnStart').after(b)}
     return}
-  $('invTitle').textContent=info.owner+' מזמין אותך ל-FOMO';
+  $('invTitle').textContent=info.owner+' מזמין אותך'+(pendingKg?'':' ל-FOMO');
   $('invText').textContent=info.group?('קישור קבוצתי. אחרי ההצטרפות תהיה מחובר ל'+info.owner+(info.count?' ולעוד '+info.count+' שכבר נכנסו':'')+'. כל אחד מהם יופיע אצלך בחברים, ותוכל לכבות כל אחד.'):('אחרי ההצטרפות אתה ו'+info.owner+' תראו אחד את השני כשאתם באותו אזור.');
+  $('invDual').classList.toggle('hide',!pendingKg);
   $('btnInvApp').classList.toggle('hide',APP||!/Android/i.test(navigator.userAgent));
   show('vInvite')}
-$('btnInvJoin').onclick=()=>acceptInvite(pendingInvite,pick('ic'));
+$('btnInvJoin').onclick=()=>acceptInvite(pendingInvite);
 $('btnInvApp').onclick=()=>{location.href='intent://join?i='+pendingInvite+'#Intent;scheme=fomo;package=il.fomo.app;end'};
-$('btnInvSkip').onclick=()=>{pendingInvite=null;show('vNear')};
-async function acceptInvite(id,both){try{const r=await rpc('fomo_invite_accept',Object.assign(auth(),{p_invite:id}));pendingInvite=null;clearInviteUrl();
+$('btnInvSkip').onclick=()=>{pendingInvite=null;pendingKg=null;show('vNear')};
+async function acceptInvite(id){try{const r=await rpc('fomo_invite_accept',Object.assign(auth(),{p_invite:id}));pendingInvite=null;clearInviteUrl();
     if(r.own)toast('זה הקישור שאתה שלחת. שלח אותו לחברים.');else toast(r.added?'מחוברים! '+(r.added>1?r.added+' חברים נוספו':'חבר אחד נוסף'):'כבר הייתם מחוברים');show('vNear');
-    if(both&&!r.own){goKafeInvite(id,true);return}
+    const kg=pendingKg;pendingKg=null;if(kg&&!r.own){goKafe(kg);return}
     if(!S.snap)setTimeout(()=>toast('עכשיו שתף מיקום, ותראה מי באזור',3500),2700)}
   catch(e){if(/used/.test(e.message)){toast('הקישור לחבר אחד כבר נוצל. בקש קישור חדש.',4000);pendingInvite=null;show('vNear')}else netErr(e)}}
 function clearInviteUrl(){try{if(!APP&&location.search)history.replaceState(null,'',location.pathname)}catch(e){}}
 window.fomoJoin=id=>{if(/^[0-9a-f-]{36}$/i.test(id))openInvite(id)};
-// bridge to Kafe Sigaria
-async function goKafeInvite(id,fresh){try{const g=await rpc('fomo_invite_kafe',{p_invite:id});
-  const u=KAFE+'?g='+g+'&from=fomo'+(S.me&&S.me.name?'&n='+encodeURIComponent(S.me.name):'')+(S.me&&S.me.phone?'&p='+encodeURIComponent(S.me.phone):'');
-  if(fresh)toast('מחוברים ב-FOMO. עכשיו נכנסים לקפה סיגריה',3000);
-  setTimeout(()=>{if(APP)openUrl(u);else location.href=u},fresh?1200:0)}catch(e){netErr(e)}}
-async function kafeJoin(k){try{const r=await rpc('fomo_kafe_join',Object.assign(auth(),{p_group:k}));pendingKafe=null;clearInviteUrl();
-  toast(r.added?'מחוברים! '+(r.added>1?r.added+' חברים מהקבוצה':'חבר אחד מהקבוצה'):'נכנסת. מי מהקבוצה שיצטרף ל-FOMO יופיע אצלך',3500);show('vNear')}
-  catch(e){if(/not shared/.test(e.message)){pendingKafe=null;show('vPair')}else{if(!/^auth$/.test(e.message))pendingKafe=null;netErr(e)}}}
+// link that joins Kafe Sigaria too: after FOMO, the home goes on the sender's coffee map
+function goKafe(kg){const u=KAFE+'?g='+kg+'&from=fomo'+(S.me&&S.me.name?'&n='+encodeURIComponent(S.me.name):'')+(S.me&&S.me.phone?'&p='+encodeURIComponent(S.me.phone):'');
+  toast('מחוברים ב-FOMO. עכשיו שומרים את הבית בקפה סיגריה',3000);setTimeout(()=>{if(APP)openUrl(u);else location.href=u},1200)}
+// came from a Kafe Sigaria link that joins FOMO too
+async function dualJoin(kd){try{const r=await rpc('fomo_dual_join',Object.assign(auth(),{p_group:kd}));pendingKd=null;clearInviteUrl();
+  toast(r.own?'זה הקישור שאתה שלחת.':r.added?'מחוברים ב-FOMO! '+(r.added>1?r.added+' חברים נוספו':'חבר אחד נוסף'):'כבר הייתם מחוברים',3500);show('vNear')}
+  catch(e){if(/not dual/.test(e.message)){pendingKd=null;toast('הקישור הזה לא מחבר ל-FOMO');show('vNear')}else{if(!/^auth$/.test(e.message))pendingKd=null;netErr(e)}}}
 function parseLink(str){const g=re=>{const m=str.match(re);return m?m[1]:null};let n=g(/[?#&]n=([^&#]*)/),p=g(/[?#&]p=([^&#]*)/);
   try{n=n&&decodeURIComponent(n.replace(/\+/g,' '))}catch(e){n=null}try{p=p&&decodeURIComponent(p)}catch(e){p=null}
-  return{i:g(/[?#&]i=([0-9a-fA-F-]{36})/),k:g(/[?#&]k=([0-9a-fA-F-]{36})/),pair:/[?#&]pair=1/.test(str),n:n&&n.slice(0,40),p:p&&p.slice(0,20)}}
+  return{i:g(/[?#&]i=([0-9a-fA-F-]{36})/),kd:g(/[?#&]kd=([0-9a-fA-F-]{36})/),pc:g(/[?#&]pc=([0-9a-fA-F]{16,64})/),n:n&&n.slice(0,40),p:p&&p.slice(0,20)}}
 function handleLink(L){if(L.n&&!$('inName').value)$('inName').value=L.n;if(L.p&&!$('inPhone').value)$('inPhone').value=L.p;
   if(L.i){openInvite(L.i);return}
-  if(L.k){pendingKafe=L.k;if(S.me)kafeJoin(L.k);else{$('helloTitle').textContent='מצטרפים ל-FOMO עם החברים מקפה סיגריה';$('helloSub').textContent='FOMO מראה מי מהחברים נמצא באזור שלך, לפי צילום מיקום מקורב שכל אחד משתף מתי שהוא רוצה. בלי מעקב חי. כל מי מהקבוצה שנרשם ל-FOMO יופיע אצלך.';show('vHello')}return}
-  if(L.pair){if(S.me){clearInviteUrl();show('vPair')}else{pendingPair=true;$('helloTitle').textContent='נרשמים ל-FOMO';show('vHello')}}}
+  if(L.kd){pendingKd=L.kd;if(S.me)dualJoin(L.kd);else{$('helloTitle').textContent='ממשיכים ל-FOMO';$('helloSub').textContent=DUAL_DESC+' כתוב את השם שלך ואתם מחוברים.';show('vHello')}return}
+  if(L.pc){pendingPc=L.pc;if(S.me)show('vPair');else{$('helloTitle').textContent='נרשמים ל-FOMO';$('helloSub').textContent=DUAL_DESC+' אחרי ההרשמה נחבר אותה לקפה סיגריה.';show('vHello')}}}
 window.fomoLink=q=>handleLink(parseLink('#'+q));
-$('btnPairSend').onclick=()=>{makeLink(false);show('vNear')};
-$('btnPairSkip').onclick=()=>show('vNear');
-async function makeLink(group){try{const id=await rpc('fomo_invite_create',Object.assign(auth(),{p_group:group}));const url=WEB+'?i='+id;S.links=[{id,g:!!group,at:Date.now()}].concat(S.links||[]).slice(0,8);save();
-  const txt=group?('היי חברים! פתחתי FOMO, אפליקציה שמראה מי מאיתנו נמצא באזור, בלי מעקב חי. כל אחד משתף מתי שהוא רוצה ובדיוק שהוא בוחר. מי שנכנס בקישור מחובר לכולם:\n'+url):('היי! אני ב-FOMO, אפליקציה שמראה מתי חברים נמצאים באזור, בלי מעקב חי. כנס בקישור ונדע מתי אנחנו קרובים:\n'+url);
-  openUrl('https://wa.me/?text='+encodeURIComponent(txt))}catch(e){netErr(e)}}
+
+// connect FOMO and Kafe Sigaria on this phone
+function openApp(u){try{return CAN_PAIR&&FOMO.openApp(u)}catch(e){return false}}
+$('btnPairOk').onclick=async()=>{const c=pendingPc;if(!c||!S.me)return;try{await rpc('app_pair_claim',Object.assign({p_app:'fomo'},auth(),{p_code:c}));pendingPc=null;S.paired=true;save();
+  toast('FOMO וקפה סיגריה מחוברות',3000);show('vNear');setTimeout(()=>openApp('kafesigaria://pair?done=1'),900)}
+  catch(e){pendingPc=null;if(/bad code/.test(e.message)){toast('פג תוקף. נסה שוב מקפה סיגריה.',3500);show('vNear')}else netErr(e)}};
+$('btnPairNo').onclick=()=>{pendingPc=null;show('vNear')};
+async function paired(){if(S.paired)return true;try{const r=await rpc('app_pair_status',Object.assign({p_app:'fomo'},auth()));S.paired=!!r.paired;save();return S.paired}catch(e){return false}}
+async function startPair(then){try{const c=await rpc('app_pair_start',Object.assign({p_app:'fomo'},auth()));afterPair=then;
+  if(!openApp('kafesigaria://pair?c='+c)){afterPair=null;toast('צריך להתקין את קפה סיגריה בטלפון הזה כדי לחבר אליה.',4000);return}
+  toast('מאשרים בקפה סיגריה וחוזרים לכאן',3000)}catch(e){netErr(e)}}
+async function checkPair(){if(!afterPair)return;S.paired=false;if(await paired()){const f=afterPair;afterPair=null;f()}}
+
+async function makeLink(group,dual){if(dual===undefined){const r=document.querySelector('input[name=lk]:checked');dual=CAN_PAIR&&!!(r&&r.value==='b')}
+  if(dual&&!(await paired())){startPair(()=>makeLink(group,true));return}
+  try{const id=await rpc('fomo_invite_create',Object.assign(auth(),{p_group:group}));
+  if(dual)await rpc('fomo_invite_dual',Object.assign(auth(),{p_invite:id,p_on:true}));
+  const url=WEB+'?i='+id;
+  let txt=group?('היי חברים! פתחתי FOMO, אפליקציה שמראה מי מאיתנו נמצא באזור, בלי מעקב חי. כל אחד משתף מתי שהוא רוצה ובדיוק שהוא בוחר. מי שנכנס בקישור מחובר לכולם'):('היי! אני ב-FOMO, אפליקציה שמראה מתי חברים נמצאים באזור, בלי מעקב חי. כנס בקישור ונדע מתי אנחנו קרובים');
+  if(dual)txt+='. הקישור מכניס גם לקפה סיגריה: שומרים בה את הבית, וכשאני עובר לידך בדרך אני יודע לעצור לקפה';
+  openUrl('https://wa.me/?text='+encodeURIComponent(txt+':\n'+url))}catch(e){netErr(e)}}
 $('btnLink1').onclick=()=>makeLink(false);$('btnLinkG').onclick=()=>makeLink(true);
 
 // share + scan
@@ -316,21 +359,42 @@ function renderNear(){const sn=S.snap;
   const L=$('nearList');const sc=S.scan;
   if(!sn||!sc||sc.need){L.innerHTML='<div class="empty">כדי לראות מי לידך, קודם משתפים את המיקום שלך.</div>';return}
   if(!sc.list.length){L.innerHTML='<div class="empty">אף חבר לא שיתף מיקום באזור הזה.<br>אולי הוא פשוט עוד לא לחץ. שווה לשלוח לו קישור מהלשונית חברים.</div>';return}
-  L.innerHTML=sc.list.map(f=>'<div class="f"><div class="av">'+esc((f.name||'?').trim()[0])+'</div><div class="who"><div class="nm">'+esc(f.name)+'</div><div class="det">'+esc(place(f.lat,f.lng))+' · '+kmTxt(f.km)+' · '+ago(f.at)+'</div></div>'+(f.phone?'<button class="btn dark" data-ph="'+esc(f.phone)+'" data-nm="'+esc(f.name)+'">וואטסאפ</button>':'')+'</div>').join('')+'<div class="mut" style="margin-top:6px">המיקום של כל חבר מקורב, לפי הדיוק שהוא בחר.</div>';
+  L.innerHTML=grpNear(sc)+sc.list.map(f=>'<div class="f"><div class="av">'+esc((f.name||'?').trim()[0])+'</div><div class="who"><div class="nm">'+esc(f.name)+'</div><div class="det">'+esc(place(f.lat,f.lng))+' · '+kmTxt(f.km)+' · '+ago(f.at)+'</div></div>'+(f.phone?'<button class="btn dark" data-ph="'+esc(f.phone)+'" data-nm="'+esc(f.name)+'">וואטסאפ</button>':'')+'</div>').join('')+'<div class="mut" style="margin-top:6px">המיקום של כל חבר מקורב, לפי הדיוק שהוא בחר.</div>';
   L.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>openUrl('https://wa.me/'+phoneIntl(b.dataset.ph)+'?text='+encodeURIComponent('היי '+b.dataset.nm+', ראיתי בפומו שאנחנו באותו אזור. קפה?')))}
 
 // friends
 async function loadFriends(){try{S.friends=await rpc('fomo_friends_list',auth())||[];save();renderFriends()}catch(e){netErr(e)}}
 $('frFind').oninput=renderFriends;
-function renderKafeLinks(){const ls=S.links||[];$('kafeCard').classList.toggle('hide',!ls.length);const K=$('kafeLinks');K.innerHTML='';
-  ls.forEach(l=>{const b=document.createElement('button');b.className='btn';b.style.cssText='display:block;width:100%;margin-top:8px';const d=new Date(l.at);
-    b.textContent='קבוצת קפה סיגריה של '+(l.g?'הקישור לקבוצה':'הקישור לחבר אחד')+' מ-'+d.getDate()+'.'+(d.getMonth()+1);b.onclick=()=>goKafeInvite(l.id,false);K.appendChild(b)})}
-function renderFriends(){renderKafeLinks();const q=$('frFind').value.trim();const all=S.friends||[];const list=all.filter(f=>!q||f.name.includes(q));
+function renderFriends(){renderGroups();$('linkFor').classList.toggle('hide',!CAN_PAIR);if(!document.querySelector('input[name=lk]:checked'))document.querySelector('input[name=lk][value='+(S.set.alsoKafe?'b':'f')+']').checked=true;const q=$('frFind').value.trim();const all=S.friends||[];const list=all.filter(f=>!q||f.name.includes(q));
   $('frTitle').textContent='החברים שלי ('+all.length+')';
   const L=$('frList');if(!all.length){L.innerHTML='<div class="empty">עוד אין חברים. שלח קישור בוואטסאפ.</div>';return}
   L.innerHTML=list.map(f=>'<div class="f"><div class="av">'+esc(f.name.trim()[0]||'?')+'</div><div class="who"><div class="nm">'+esc(f.name)+'</div><div class="det">'+(f.blocked?'לא רואה אותך':'רואה אותך כשאתם קרובים')+'</div></div><label class="sw"><input type="checkbox" data-id="'+f.id+'" '+(f.blocked?'':'checked')+'><span></span></label><button class="btn red" data-rm="'+f.id+'">הסר</button></div>').join('')||'<div class="empty">לא נמצא</div>';
   L.querySelectorAll('input[data-id]').forEach(c=>c.onchange=async()=>{const f=all.find(x=>x.id===c.dataset.id);try{await rpc('fomo_set_block',Object.assign(auth(),{p_friend:f.id,p_blocked:!c.checked}));f.blocked=!c.checked;save();renderFriends();toast(f.blocked?f.name+' לא יראה איפה אתה':f.name+' יראה אותך שוב כשתהיו קרובים')}catch(e){c.checked=!c.checked;netErr(e)}});
   L.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const f=all.find(x=>x.id===b.dataset.rm);if(!confirm('להסיר את '+f.name+'? גם הוא לא יראה אותך, ותצטרכו קישור חדש כדי להתחבר שוב.'))return;try{await rpc('fomo_remove_friend',Object.assign(auth(),{p_friend:f.id}));S.friends=all.filter(x=>x!==f);save();renderFriends()}catch(e){netErr(e)}})}
+
+// groups (only the owner sees them)
+let G_EDIT=null,gMin=2;
+async function loadGroups(){if(!S.me)return;try{S.groups=await rpc('fomo_groups_list',auth())||[];save();renderGroups()}catch(e){}}
+function renderGroups(){const L=$('grpList');const gs=S.groups||[];if(!gs.length){L.innerHTML='<div class="empty">עוד אין קבוצות.</div>';return}
+  const nm=id=>{const f=(S.friends||[]).find(x=>x.id===id);return f?f.name:null};
+  L.innerHTML=gs.map(g=>{const names=(g.members||[]).map(nm).filter(Boolean);return '<div class="f"><div class="who"><div class="nm">'+esc(g.name)+'</div><div class="det">'+(names.length?esc(names.join(', ')):'אין עדיין חברים בקבוצה')+' · התראה כש-'+g.min+' באזור</div></div><button class="btn" data-g="'+g.id+'">ערוך</button></div>'}).join('');
+  L.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>editGroup(b.dataset.g))}
+function drawMin(){chips($('grpMin'),[[2,'2'],[3,'3'],[4,'4'],[5,'5']],gMin,v=>{gMin=+v;drawMin()})}
+function editGroup(id){const g=(S.groups||[]).find(x=>x.id===id)||null;G_EDIT=g;gMin=g?g.min:2;$('grpMTitle').textContent=g?'עריכת קבוצה':'קבוצה חדשה';$('grpName').value=g?g.name:'';$('grpDel').classList.toggle('hide',!g);
+  const mem=new Set(g?g.members:[]);const fs=S.friends||[];
+  $('grpPick').innerHTML=fs.length?fs.map(f=>'<label class="opt"><input type="checkbox" value="'+f.id+'"'+(mem.has(f.id)?' checked':'')+'><div><b>'+esc(f.name)+'</b></div></label>').join(''):'<div class="empty">עוד אין חברים. קודם שולחים קישור.</div>';
+  drawMin();$('grpModal').classList.remove('hide')}
+$('btnGrpNew').onclick=()=>editGroup(null);
+$('grpCancel').onclick=()=>$('grpModal').classList.add('hide');
+$('grpSave').onclick=async()=>{const n=$('grpName').value.trim();if(!n){toast('צריך שם לקבוצה');return}const b=$('grpSave');b.disabled=true;
+  try{const id=await rpc('fomo_group_save',Object.assign(auth(),{p_group:G_EDIT?G_EDIT.id:null,p_name:n,p_min:gMin}));
+    const want=new Set([...document.querySelectorAll('#grpPick input:checked')].map(c=>c.value)),had=new Set(G_EDIT?G_EDIT.members:[]);
+    for(const f of want)if(!had.has(f))await rpc('fomo_group_set',Object.assign(auth(),{p_group:id,p_friend:f,p_in:true}));
+    for(const f of had)if(!want.has(f))await rpc('fomo_group_set',Object.assign(auth(),{p_group:id,p_friend:f,p_in:false}));
+    $('grpModal').classList.add('hide');toast('הקבוצה נשמרה');await loadGroups()}catch(e){netErr(e)}finally{b.disabled=false}};
+$('grpDel').onclick=async()=>{if(!G_EDIT||!confirm('למחוק את הקבוצה "'+G_EDIT.name+'"? החברים נשארים אצלך.'))return;
+  try{await rpc('fomo_group_delete',Object.assign(auth(),{p_group:G_EDIT.id}));$('grpModal').classList.add('hide');await loadGroups()}catch(e){netErr(e)}};
+function grpNear(sc){return(sc.groups||[]).filter(x=>x.count>=x.min).map(x=>'<div class="f" style="border-top:0"><div class="av">👥</div><div class="who"><div class="nm">'+x.count+' מ"'+esc(x.name)+'" באזור שלך</div><div class="det">'+esc((x.names||[]).join(', '))+'</div></div></div>').join('')}
 
 // settings
 function chips(el,items,val,fn,dis){el.innerHTML=items.map(([v,t])=>'<button class="chip'+(String(v)===String(val)?' on':'')+'" data-v="'+v+'"'+(dis&&dis(v)?' disabled':'')+'>'+t+'</button>').join('');el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>fn(b.dataset.v))}
@@ -342,7 +406,11 @@ function renderSet(){const st=S.set;
   chips($('rngChips'),RNGS.map(r=>[r,r+' ק״מ']),st.range,v=>{st.range=+v;save();syncNative();renderSet()});
   $('notifyRow').classList.toggle('hide',!APP);$('swNotify').checked=!!st.notify;
   $('setName').value=S.me?S.me.name:'';$('setPhone').value=S.me?(S.me.phone||''):'';
-  $('appSetRow').classList.toggle('hide',!APP)}
+  $('appSetRow').classList.toggle('hide',!APP);$('kafeSetCard').classList.toggle('hide',!CAN_PAIR);$('swKafe').checked=!!st.alsoKafe}
+async function setAlsoKafe(on){try{const r=await rpc('fomo_all_dual',Object.assign(auth(),{p_on:on}));S.set.alsoKafe=on;save();renderSet();
+  const lk=document.querySelector('input[name=lk][value='+(on?'b':'f')+']');if(lk)lk.checked=true;
+  toast(on?'מעכשיו הקישורים שלך מחברים גם לקפה סיגריה'+(r.n?' (גם '+r.n+' ששלחת קודם)':''):'הקישורים שלך מחברים רק ל-FOMO',3500)}catch(e){renderSet();netErr(e)}}
+$('swKafe').onchange=async()=>{const on=$('swKafe').checked;if(on&&!(await paired())){$('swKafe').checked=false;startPair(()=>setAlsoKafe(true));return}setAlsoKafe(on)};
 $('swNotify').onchange=()=>{S.set.notify=$('swNotify').checked;save();syncNative()};
 let pendingInt=null;
 function setInterval2(v){if(v==='manual'){S.set.interval='manual';save();syncNative();renderSet();return}
@@ -367,7 +435,7 @@ if(APP){$('ver').textContent='FOMO גרסה '+(FOMO.version?FOMO.version():'1.0'
 const LK=parseLink(location.search+location.hash);
 if(S.me){show('vNear');if(S.snap)scan(false)}else show('vHello');
 handleLink(LK);
-window.fomoResume=()=>{if(S.me&&S.snap&&cur==='vNear')scan(false)};
+window.fomoResume=()=>{checkPair();if(S.me&&S.snap&&cur==='vNear')scan(false)};
 </script>
 </body>
 </html>
