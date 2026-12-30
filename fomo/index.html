@@ -80,6 +80,7 @@ a{color:var(--br)}
     <input type="tel" id="inPhone" maxlength="20" placeholder="כדי שחברים יוכלו לכתוב לך בלחיצה">
     <div class="dual hide" id="helloDual"><div class="nm" style="margin-top:12px">הקישור הזה מחבר אותך לשתי אפליקציות</div><div class="mut"><b>FOMO</b>: רואים מי מהחברים נמצא באזור, לפי צילום מיקום מקורב שכל אחד משתף מתי שהוא רוצה. בלי מעקב חי.<br><b>קפה סיגריה</b>: שומרים את מיקום הבית שלך, וכשהחבר עובר לידך בדרך הוא יודע לעצור אצלך לקפה.</div></div>
     <button class="big" id="btnStart">יאללה, מתחילים</button>
+    <div id="gaHello" class="hide" style="margin-top:14px;text-align:center"><div class="mut">כבר היה לך FOMO בטלפון?</div><button class="btn" type="button" data-ga="in" style="margin-top:6px">כניסה עם גוגל, והחברים חוזרים</button></div>
   </div>
 </section>
 
@@ -152,6 +153,7 @@ a{color:var(--br)}
 
 <!-- settings -->
 <section id="vSet" class="hide">
+  <div class="card" id="gaBox" hidden></div>
   <div class="card">
     <h2>כמה מדויק המיקום שלך?</h2>
     <div class="mut" id="radText"></div>
@@ -193,7 +195,7 @@ a{color:var(--br)}
       <button class="btn red" id="btnDelete">מחק את החשבון</button>
     </div>
     <div class="row2 hide" id="appSetRow" style="margin-top:10px"><button class="btn" id="btnAppSet">הגדרות האפליקציה בטלפון</button></div>
-    <div class="mut" style="margin-top:10px" id="ver">FOMO גרסה 2.0</div>
+    <div class="mut" style="margin-top:10px" id="ver">FOMO גרסה 2.1</div>
   </div>
 </section>
 </main>
@@ -242,7 +244,7 @@ const INT_TXT={'30m':'כל חצי שעה','1d':'פעם ביום','2d':'פעם ב
 const RNGS=[5,10,25,50,100];
 let S={me:null,set:{radius:5,interval:'manual',range:25,notify:true},snap:null,scan:null,friends:[]};
 function load(){try{const t=APP?FOMO.load():localStorage.getItem('fomo');if(t){const o=JSON.parse(t);S=Object.assign(S,o);S.set=Object.assign({radius:5,interval:'manual',range:25,notify:true},o.set||{})}}catch(e){}}
-function save(){const t=JSON.stringify(S);try{APP?FOMO.save(t):localStorage.setItem('fomo',t)}catch(e){}}
+function save(){window.GA&&GA.dirty();const t=JSON.stringify(S);try{APP?FOMO.save(t):localStorage.setItem('fomo',t)}catch(e){}}
 function toast(m,ms){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2600)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function rpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('http '+r.status));return j}
@@ -436,6 +438,71 @@ const LK=parseLink(location.search+location.hash);
 if(S.me){show('vNear');if(S.snap)scan(false)}else show('vHello');
 handleLink(LK);
 window.fomoResume=()=>{checkPair();if(S.me&&S.snap&&cur==='vNear')scan(false)};
+/* ---- Google sign-in + backup of the friends list (v2.1) ---- */
+function GAuthInit(cfg){
+ const SB_='https://yqobnsagpzdmnfuukuuu.supabase.co',K_='sb_publishable_TjOX0rNhYG3lqChtJg4syg_pXGjo5Cm';
+ const N=cfg.native;const has=!!(N&&N.signIn&&N.authPending&&N.authGet&&N.authSet);
+ let sess=null,busy=false,tmr=null,last=null;
+ try{if(has)sess=JSON.parse(N.authGet()||'null')}catch(e){}
+ if(sess&&!sess.rt)sess=null;
+ const put=o=>{try{N.authSet(o?JSON.stringify(o):'')}catch(e){}};
+ // sha256 (no crypto.subtle needed)
+ function sha256(bytes){const K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+  let H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];
+  const l=bytes.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(bytes);m[l]=0x80;const bl=l*8;m[n-4]=bl>>>24;m[n-3]=bl>>>16&255;m[n-2]=bl>>>8&255;m[n-1]=bl&255;
+  const w=new Array(64),r=(x,c)=>(x>>>c)|(x<<(32-c));
+  for(let i=0;i<n;i+=64){for(let t=0;t<16;t++)w[t]=(m[i+t*4]<<24)|(m[i+t*4+1]<<16)|(m[i+t*4+2]<<8)|m[i+t*4+3];
+   for(let t=16;t<64;t++){const s0=r(w[t-15],7)^r(w[t-15],18)^(w[t-15]>>>3),s1=r(w[t-2],17)^r(w[t-2],19)^(w[t-2]>>>10);w[t]=(w[t-16]+s0+w[t-7]+s1)|0}
+   let[a,b,c,d,e,f,g,h]=H;
+   for(let t=0;t<64;t++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[t]+w[t])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&b)^(a&c)^(b&c),t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
+   H=[H[0]+a|0,H[1]+b|0,H[2]+c|0,H[3]+d|0,H[4]+e|0,H[5]+f|0,H[6]+g|0,H[7]+h|0]}
+  const out=new Uint8Array(32);H.forEach((v,i)=>{out[i*4]=v>>>24;out[i*4+1]=v>>>16&255;out[i*4+2]=v>>>8&255;out[i*4+3]=v&255});return out}
+ const b64u=a=>btoa(String.fromCharCode.apply(null,Array.from(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ function rnd(){const a=new Uint8Array(48);(window.crypto&&crypto.getRandomValues)?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256|0);return b64u(a)}
+ async function authFetch(path,body,tok){const h={apikey:K_,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;
+  const r=await fetch(SB_+path,{method:'POST',headers:h,body:JSON.stringify(body)});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+  if(!r.ok){const er=new Error((j&&(j.error_description||j.msg||j.message))||('http '+r.status));er.status=r.status;throw er}return j}
+ function keep(j){const u=j.user||{},md=u.user_metadata||{};sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,email:u.email||(sess&&sess.email)||'',name:md.full_name||md.name||(sess&&sess.name)||''};put(sess)}
+ async function token(){if(!sess)throw new Error('signed out');if(Date.now()<sess.exp)return sess.at;
+  try{keep(await authFetch('/auth/v1/token?grant_type=refresh_token',{refresh_token:sess.rt}))}catch(e){if(e.status&&e.status<500){sess=null;put(null);ui()}throw e}return sess.at}
+ const rpc=async(fn,b)=>authFetch('/rest/v1/rpc/'+fn,b,await token());
+ function start(){if(!has)return;const v=rnd();put({v});
+  const url=SB_+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(cfg.scheme+'://auth')+'&code_challenge='+b64u(sha256(new Uint8Array(Array.from(v,c=>c.charCodeAt(0)))))+'&code_challenge_method=s256';
+  N.signIn(url);cfg.toast('נפתח הדפדפן. בוחרים חשבון גוגל, והאפליקציה חוזרת לבד.',4000)}
+ async function back(){if(!has)return;let q='';try{q=N.authPending()||''}catch(e){}if(!q)return;
+  const p=new URLSearchParams(q),code=p.get('code');
+  if(!code){cfg.toast('הכניסה עם גוגל לא הצליחה'+(p.get('error_description')?': '+p.get('error_description'):'.'),4500);return}
+  let v=null;try{v=JSON.parse(N.authGet()||'null');v=v&&v.v}catch(e){}
+  if(!v){cfg.toast('הכניסה התחילה בטלפון אחר או נקטעה. נסה שוב.');return}
+  try{keep(await authFetch('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:v}));ui();await sync(true)}
+  catch(e){put(null);sess=null;ui();cfg.toast('הכניסה עם גוגל לא הצליחה. נסה שוב.',4000)}}
+ async function sync(first){if(!sess||busy)return;busy=true;try{
+   const r=await rpc('app_state_get',{p_app:cfg.app});const srv=r&&r.data;
+   if(first&&srv){const res=cfg.merge(srv);if(res==='restored'){last=Date.now();cfg.toast(cfg.restoredText,4000);busy=false;setTimeout(cfg.reload,900);return}}
+   await rpc('app_state_put',{p_app:cfg.app,p_data:cfg.snapshot()});last=Date.now();if(first&&!srv)cfg.toast('מחובר. הרשימה שלך נשמרת עכשיו בחשבון.',3500);ui()
+  }catch(e){if(first)cfg.toast('אין חיבור לשרת. הגיבוי ינסה שוב לבד.')}finally{busy=false}}
+ function dirty(){if(!sess)return;clearTimeout(tmr);tmr=setTimeout(()=>sync(false),4000)}
+ function out(){sess=null;put(null);ui();cfg.toast('התנתקת. הרשימה נשארת בטלפון, ולא תישמר בחשבון עד שתיכנס שוב.',4000)}
+ function ui(){cfg.onAuth&&setTimeout(cfg.onAuth,0);const box=cfg.box();if(!box)return;if(!has){box.hidden=true;return}box.hidden=false;
+  if(!sess){box.innerHTML=cfg.title+'<p class="hint" style="margin:0 0 10px">'+cfg.whyText+'</p><div class="row"><button class="'+cfg.btn+'" type="button" data-ga="in">כניסה עם גוגל</button></div>';return}
+  box.innerHTML=cfg.title+'<p class="hint" style="margin:0 0 10px">מחובר בתור '+cfg.esc(sess.email||sess.name||'חשבון גוגל')+'. '+cfg.savedText+(last?' עודכן עכשיו.':'')+'</p><div class="row"><button class="'+cfg.btn2+'" type="button" data-ga="out">התנתק</button></div>'}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ga]');if(!b)return;if(b.dataset.ga==='in')start();else out()});
+ window.gaBack=back;
+ const api={has,start,back,dirty,ui,signedIn:()=>!!sess};
+ setTimeout(()=>{ui();back();if(sess)sync(false)},300);
+ return api}
+
+window.GA=GAuthInit({app:'fomo',scheme:'fomo',native:window.FOMO,toast:(t,ms)=>toast(t,ms),esc,box:()=>$('gaBox'),
+ title:'<h2>שמירה בחשבון גוגל</h2>',whyText:'כניסה עם גוגל שומרת את החשבון שלך ב-FOMO עם כל החברים. אם תמחק את האפליקציה או תחליף טלפון, נכנסים שוב והכול חוזר.',
+ savedText:'החשבון והחברים נשמרים לבד.',btn:'btn dark',btn2:'btn',restoredText:'החשבון והחברים שלך חזרו.',
+ snapshot:()=>Object.assign({},S,{scan:null}),
+ merge:srv=>{if(!srv||!srv.me)return 'merged';
+  const take=()=>{S=Object.assign({},S,srv);save();syncNative();return 'restored'};
+  if(!S.me)return take();
+  if(S.me.id===srv.me.id)return 'merged';
+  return (S.friends||[]).length<=(srv.friends||[]).length?take():'merged'},
+ reload:()=>location.replace(location.href.split('#')[0])});
+if(GA.has)$('gaHello').classList.remove('hide');
 </script>
 </body>
 </html>
